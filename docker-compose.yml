@@ -1,0 +1,35 @@
+services:
+
+  db:
+    image: postgres:latest
+    container_name: ranadb
+    environment:
+      POSTGRES_USER: $DATABASE_USER
+      POSTGRES_PASSWORD: $DATABASE_PASSWORD
+      POSTGRES_DB: $DATABASE_NAME
+    ports:
+      - "5433:5432"
+    networks:
+      - rana-network
+
+  web:
+    build: .
+    container_name: ranabanquetera
+    volumes:
+      - ./app:/var/www/app
+      - ./requirements.txt:/var/www/requirements.txt
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: $DATABASE_PORT
+      DB_NAME: $DATABASE_NAME
+      DB_USER: $DATABASE_USER
+      DB_PASSWORD: $DATABASE_PASSWORD
+    networks:
+      - rana-network
+
+networks:
+  rana-network:
